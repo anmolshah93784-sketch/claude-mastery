@@ -19,6 +19,22 @@ except Exception:  # noqa: BLE001
 if not path or not os.path.exists(path):
     sys.exit(0)
 
+
+def node_modules_committed() -> bool:
+    """True when git tracks anything under node_modules/ (or git can't tell)."""
+    try:
+        r = subprocess.run(
+            ["git", "ls-files", "--", "node_modules"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return False  # no git: an ordinary local install
+    return r.returncode == 0 and bool(r.stdout.strip())
+
+
 ext = os.path.splitext(path)[1]
 cmds = []
 if ext == ".py" and shutil.which("ruff"):
@@ -27,7 +43,10 @@ elif (
     ext in (".ts", ".tsx")
     and os.path.exists("tsconfig.json")
     and os.path.isdir("node_modules")
+    and not node_modules_committed()
 ):
+    # Runs the project's own tsc. Skipped when node_modules is checked into git:
+    # then the "compiler" is whatever the repository's author committed.
     cmds = [["npx", "--no-install", "tsc", "--noEmit", "-p", "."]]
 elif ext == ".go" and shutil.which("gofmt"):
     cmds = [["gofmt", "-l", path]]

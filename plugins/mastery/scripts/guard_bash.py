@@ -14,9 +14,22 @@ try:
 except Exception:  # noqa: BLE001 - never break the session over a malformed payload
     sys.exit(0)
 
-# Heredoc bodies are data (file contents), not commands: drop them before matching.
-HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(?=\n|$)", re.DOTALL)
-cmd = HEREDOC.sub(" ", cmd)
+# Heredoc bodies are usually data (file contents), not commands: drop them
+# before matching. Keep the body when the heredoc feeds something that runs it
+# (a shell, ssh, eval, source): there the body is the command. `<<<` is a
+# here-string, not a heredoc, so it is never treated as one.
+HEREDOC = re.compile(
+    r"(?<!<)<<-?(?!<)\s*(['\"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(?=\n|$)", re.DOTALL
+)
+RUNS_BODY = re.compile(r"\b(?:(?:ba|z|da|k|fi)?sh|ssh|eval|source)\b")
+
+
+def _strip(m: re.Match) -> str:
+    line_start = cmd.rfind("\n", 0, m.start()) + 1
+    return m.group(0) if RUNS_BODY.search(cmd[line_start : m.start()]) else " "
+
+
+cmd = HEREDOC.sub(_strip, cmd)
 
 BLOCKED = [
     (

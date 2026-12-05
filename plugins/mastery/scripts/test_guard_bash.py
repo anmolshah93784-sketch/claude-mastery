@@ -37,6 +37,18 @@ CASES = [
         False,
         "python heredoc with pattern inside",
     ),
+    (
+        "bash <<'EOF'\ngit push --force origin main\nEOF",
+        True,
+        "heredoc fed to bash runs its body",
+    ),
+    ("sh -s <<EOF\ngit reset --hard\nEOF", True, "heredoc fed to sh -s"),
+    ("ssh box <<EOF\nrm -rf ~\nEOF", True, "heredoc fed to ssh"),
+    (
+        "cat <<'EOF' > notes.sh\ngit push --force origin main\nEOF",
+        False,
+        "heredoc written to a .sh file is still data",
+    ),
 ]
 
 

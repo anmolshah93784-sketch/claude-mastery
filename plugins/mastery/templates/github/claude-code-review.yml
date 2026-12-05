@@ -8,8 +8,10 @@ on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
 
+# Per workflow and PR: a new push supersedes the review of the old commit, and
+# never cancels an @claude run (Claude Code workflow) on the same PR.
 concurrency:
-  group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
