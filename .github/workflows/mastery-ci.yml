@@ -1,0 +1,104 @@
+name: mastery CI
+
+# Tests, lint, scaffold smoke test and plugin manifest validation.
+# The eval job runs only on manual dispatch because it uses model calls.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Pinned: an unpinned ruff widened its default rules and turned CI red.
+      - name: Install ruff
+        run: pip install ruff==0.16.9
+
+      - name: Guard hook tests
+        run: python3 plugins/mastery/scripts/test_guard_bash.py
+
+      - name: Update-sweep tests
+        run: python3 plugins/mastery/skills/claude-updates/scripts/test_check_updates.py
+
+      - name: Digest page injection tests
+        run: python3 plugins/mastery/skills/claude-updates/scripts/test_render_digest.py
+
+      - name: Lint
+        run: ruff check plugins/mastery
+
+      - name: Format check
+        run: ruff format --check plugins/mastery
+
+      - name: Scaffold smoke test (needs npm registry)
+        continue-on-error: false
+        run: bash plugins/mastery/skills/new-project/scripts/test_scaffold.sh
+
+      - name: Validate plugin and marketplace manifests
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude plugin validate plugins/mastery --strict
+          claude plugin validate . --strict
+
+  # Scored plugin evals: real model calls on the subscription token, so only on
+  # manual dispatch (Actions tab → "Run workflow"), capped in turns and runs, and
+  # skipped with a notice when no token is configured. No API billing.
+  eval:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check for a subscription token
+        id: key
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "::notice::CLAUDE_CODE_OAUTH_TOKEN is not set; plugin evals skipped."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run plugin evals (threshold 0.7, one run per case)
+        if: steps.key.outputs.present == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        working-directory: plugins/mastery
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude plugin eval . --trust-plugin --no-publish --runs 1 \
+            --threshold 0.7 \
+            --model claude-sonnet-5 --judge-model claude-haiku-4-5 \
+            --allow-tools Bash Write Edit \
+            --json eval-results.json
+
+      - name: Upload eval results
+        if: steps.key.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-eval-results
+          path: plugins/mastery/eval-results.json
+          retention-days: 7

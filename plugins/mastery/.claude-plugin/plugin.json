@@ -1,0 +1,67 @@
+{
+  "name": "mastery",
+  "displayName": "Claude Mastery",
+  "version": "0.3.10",
+  "description": "One plugin that turns any request into planned, built, tested, reviewed, committed work. Installing it also installs Anthropic's official security, review, commit, CLAUDE.md, Python LSP, browser (Playwright) and docs (Context7) plugins, and /do uses them at the right step.",
+  "author": {
+    "name": "Bernard Haddad",
+    "url": "https://github.com/bernardhaddad"
+  },
+  "homepage": "https://github.com/bernardhaddad/claude-mastery",
+  "repository": "https://github.com/bernardhaddad/claude-mastery",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "orchestration",
+    "scaffold",
+    "review",
+    "hooks",
+    "ecosystem"
+  ],
+  "dependencies": [
+    {
+      "name": "claude-security",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "security-guidance",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "code-review",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "pr-review-toolkit",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "commit-commands",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "claude-md-management",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "pyright-lsp",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "playwright",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "context7",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "claude-mem",
+      "marketplace": "thedotmack"
+    },
+    {
+      "name": "guard-pack",
+      "marketplace": "claude-code-hooks"
+    }
+  ]
+}

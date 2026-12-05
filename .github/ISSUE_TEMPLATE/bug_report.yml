@@ -1,0 +1,28 @@
+name: Bug report
+description: Something in the plugin does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Claude Code version
+      description: Output of `claude --version`
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin version
+      description: From `/plugin` or plugins/mastery/.claude-plugin/plugin.json
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where
+      options: [CLI, Desktop app, Web (claude.ai/code), IDE extension, GitHub Actions]

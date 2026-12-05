@@ -1,0 +1,22 @@
+{
+  "name": "claude-mastery",
+  "description": "Claude Mastery: one Claude Code plugin that turns any request into planned, built, tested, reviewed, committed work.",
+  "owner": {
+    "name": "Bernard Haddad",
+    "url": "https://github.com/bernardhaddad"
+  },
+  "plugins": [
+    {
+      "name": "mastery",
+      "source": "./plugins/mastery",
+      "description": "One plugin that turns any request into planned, built, tested, reviewed, committed work.",
+      "category": "productivity",
+      "tags": ["orchestration", "scaffold", "review", "hooks", "workflows"]
+    }
+  ],
+  "allowCrossMarketplaceDependenciesOn": [
+    "claude-plugins-official",
+    "thedotmack",
+    "claude-code-hooks"
+  ]
+}
