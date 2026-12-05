@@ -49,6 +49,12 @@ CASES = [
         False,
         "heredoc written to a .sh file is still data",
     ),
+    (
+        "cat <<'EOF' | bash\ngit push --force origin main\nEOF",
+        True,
+        "heredoc piped into bash",
+    ),
+    ("cat <<EOF | /bin/sh\ngit reset --hard\nEOF", True, "heredoc piped into /bin/sh"),
 ]
 
 

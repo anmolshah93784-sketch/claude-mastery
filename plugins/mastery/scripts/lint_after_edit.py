@@ -21,7 +21,11 @@ if not path or not os.path.exists(path):
 
 
 def node_modules_committed() -> bool:
-    """True when git tracks anything under node_modules/ (or git can't tell)."""
+    """True when git tracks anything under node_modules/, or git can't tell.
+
+    Fails closed: tsc runs only when git positively reports nothing tracked
+    there, so a project outside git (say, an unpacked archive) is not trusted.
+    """
     try:
         r = subprocess.run(
             ["git", "ls-files", "--", "node_modules"],
@@ -31,8 +35,8 @@ def node_modules_committed() -> bool:
             check=False,
         )
     except (subprocess.TimeoutExpired, OSError):
-        return False  # no git: an ordinary local install
-    return r.returncode == 0 and bool(r.stdout.strip())
+        return True
+    return r.returncode != 0 or bool(r.stdout.strip())
 
 
 ext = os.path.splitext(path)[1]

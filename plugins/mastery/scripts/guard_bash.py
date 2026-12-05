@@ -21,12 +21,16 @@ except Exception:  # noqa: BLE001 - never break the session over a malformed pay
 HEREDOC = re.compile(
     r"(?<!<)<<-?(?!<)\s*(['\"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(?=\n|$)", re.DOTALL
 )
-RUNS_BODY = re.compile(r"\b(?:(?:ba|z|da|k|fi)?sh|ssh|eval|source)\b")
+RUNS_BODY = re.compile(r"(?<![\w.-])(?:(?:ba|z|da|k|fi)?sh|ssh|eval|source)\b")
 
 
 def _strip(m: re.Match) -> str:
+    # The whole opening line: what comes before `<<` and after the delimiter.
     line_start = cmd.rfind("\n", 0, m.start()) + 1
-    return m.group(0) if RUNS_BODY.search(cmd[line_start : m.start()]) else " "
+    opening = cmd[line_start : m.start()] + m.group(0).split("\n", 1)[0]
+    # A pipe on the opening line may hand the body to anything: fail closed.
+    keep = "|" in opening or RUNS_BODY.search(opening)
+    return m.group(0) if keep else " "
 
 
 cmd = HEREDOC.sub(_strip, cmd)
